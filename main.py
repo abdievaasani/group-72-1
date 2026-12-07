@@ -1,13 +1,13 @@
 import asyncio
 import logging
 from aiogram import Bot, Dispatcher
-
+from aiogram.fsm.storage.memory import MemoryStorage
 from src.handlers import router
 from config import BOT_TOKEN
 
 
 bot = Bot(token=BOT_TOKEN)  # это обьект или экземпляр класса 
-dp = Dispatcher()           # обработчик входящих обновлений
+dp = Dispatcher(storage=MemoryStorage() )           # обработчик входящих обновлений
 
 
 async def main():
