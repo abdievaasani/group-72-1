@@ -1,10 +1,11 @@
 from aiogram import F, Router
-from aiogram.types import Message, CallbackQuery
-from aiogram.filters import CommandStart, Command
-from aiogram.fsm.state import State, StatesGroup
+from aiogram.filters import Command, CommandStart
 from aiogram.fsm.context import FSMContext
+from aiogram.fsm.state import State, StatesGroup
+from aiogram.types import CallbackQuery, Message
 
-from src.keyboards import reply_buttons, inline_buttons, play_again_keyboard
+from src.keyboards import inline_buttons, play_again_keyboard, reply_buttons
+from db.users import create_user
 from src.questions import QUSTIONS
 
 router = Router()
@@ -18,8 +19,12 @@ class Quiz(StatesGroup):
 
 @router.message(CommandStart())
 async def cmd_start(message: Message):
+    user = create_user(
+        telegram_id=message.from_user.id,
+        username=message.from_user.full_name
+    )
     await message.answer(
-        f"Привет, {message.from_user.full_name}! Я твой бот.",
+        f"Привет, {message.from_user.full_name}!\n Я твой бот. Вот такой ответ от БД: {user} ",
         reply_markup=reply_buttons
     )
     print(f"команду старт вызвал пользователь {message.from_user.full_name}")
