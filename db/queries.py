@@ -65,8 +65,40 @@ GET_SCORE_BY_USER_ID = """
     SELECT COUNT(*) AS total, 
         SUM(is_correct) AS correct
         FROM results
-        WHERE user_id = ?
+        WHERE user_id = ?    
+"""
 
-            
+# -- START --
+GET_HISTORY = """
+    SELECT q.question_text, r.is_correct
+    FROM results AS r
+    INNER JOIN users AS u ON u.id = r.user_id
+    INNER JOIN questions AS q ON q.id = r.questions_id
+    WHERE u.telegram_id = ?
+    ORDER BY r.id DESC
+    LIMIT 5
+"""
 
+GET_HARDEST_QUESTION = """
+    SELECT
+        q.question_text,
+        COUNT(r.id) AS total_answers,
+        SUM(r.is_correct) AS correct_answers
+    FROM questions AS q
+    INNER JOIN results AS r ON q.id = r.questions_id
+    GROUP BY q.id
+    ORDER BY correct_answers ASC
+    LIMIT 1
+"""
+
+GET_TOP_USERS = """
+    SELECT
+        u.username,
+        u.telegram_id,
+        SUM(r.is_correct) AS correct_answers
+    FROM users AS u
+    INNER JOIN results AS r ON u.id = r.user_id
+    GROUP BY u.id
+    ORDER BY correct_answers DESC
+    LIMIT 3
 """
